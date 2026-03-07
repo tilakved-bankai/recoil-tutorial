@@ -1,9 +1,11 @@
 import React from "react";
-import { useRecoilState } from "recoil";
+import { useRecoilCallback, useRecoilState, useRecoilValue } from "recoil";
 import {
   searchMenuAtom,
   sortTypeMenuAtom,
   sortDirectionMenuAtom,
+  doubleCount,
+  counterState
 } from "../recoil/atom";
 
 const Menu = () => {
@@ -16,6 +18,32 @@ const Menu = () => {
   const [search, setSearch] = useRecoilState(searchMenuAtom);
   const [sortType, setSortType] = useRecoilState(sortTypeMenuAtom);
   const [sortDir, setSortDir] = useRecoilState(sortDirectionMenuAtom);
+  const [count, setCount] = useRecoilState(counterState);
+  const double = useRecoilValue(doubleCount);
+
+  function CartInfoDebug() {
+
+    const logCountItems = useRecoilCallback(
+      ({ snapshot }) =>
+        () => {
+          const count = snapshot.getLoadable(counterState);
+          console.log("Items in cart: ", count.contents);
+          console.log("Items doubled in cart: ", double);
+        },
+      [doubleCount],
+    );
+
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <button style={buttonStyle} onClick={logCountItems}>
+          Log Count Items
+        </button>
+        <span style={{ fontSize: "1.1rem", color: "#333" }}>
+          OG Count Items: {count}{" "}
+        </span>
+      </div>
+    );
+  }
 
   const containerStyle = {
     padding: "20px",
@@ -99,6 +127,20 @@ const Menu = () => {
         >
           {sortDir === "asc" ? "↑ Ascending" : "↓ Descending"}
         </button>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "20px"}}>
+          {/* Double Count Button and Display */}
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <button onClick={() => setCount(count * 2)} style={buttonStyle}>
+              Double Count
+            </button>
+            <span style={{ fontSize: "1.1rem", color: "#333" }}>
+              Doubled: {double}
+            </span>
+          </div>
+
+          <CartInfoDebug />
+        </div>
       </div>
     </div>
   );
